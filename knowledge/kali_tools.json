@@ -1,0 +1,63 @@
+{
+  "version": "0.1",
+  "description": "High-level educational descriptions of common Kali Linux tool categories and selected tools. For learning and authorized use only.",
+  "categories": [
+    {
+      "id": "info-gathering",
+      "name": "Information Gathering",
+      "description": "Tools that help collect information about systems and networks during authorized security assessments."
+    },
+    {
+      "id": "vuln-analysis",
+      "name": "Vulnerability Analysis",
+      "description": "Tools focused on identifying potential security weaknesses in systems the operator is authorized to test."
+    },
+    {
+      "id": "web-apps",
+      "name": "Web Application Analysis",
+      "description": "Tools specialized for examining web applications and APIs under an authorized scope."
+    },
+    {
+      "id": "password",
+      "name": "Password Attacks",
+      "description": "Tools related to password auditing and recovery in controlled, authorized environments."
+    },
+    {
+      "id": "sniffing",
+      "name": "Sniffing & Spoofing",
+      "description": "Network traffic analysis and related techniques used in lab and authorized testing scenarios."
+    }
+  ],
+  "tools": [
+    {
+      "name": "nmap",
+      "category": "info-gathering",
+      "summary": "Industry-standard network scanner used for host discovery, port scanning, and service/version detection on networks you are authorized to assess.",
+      "docs": "https://nmap.org/docs.html"
+    },
+    {
+      "name": "wireshark",
+      "category": "sniffing",
+      "summary": "Powerful network protocol analyzer for capturing and inspecting traffic in lab or authorized monitoring scenarios.",
+      "docs": "https://www.wireshark.org/docs/"
+    },
+    {
+      "name": "burpsuite",
+      "category": "web-apps",
+      "summary": "Integrated platform for web application security testing, widely used by professionals during authorized assessments.",
+      "docs": "https://portswigger.net/burp/documentation"
+    },
+    {
+      "name": "sqlmap",
+      "category": "web-apps",
+      "summary": "Automated tool that helps detect and exploit SQL injection flaws in applications the tester has permission to examine.",
+      "docs": "https://sqlmap.org/"
+    },
+    {
+      "name": "john",
+      "category": "password",
+      "summary": "John the Ripper — password cracking tool commonly used for auditing password strength in controlled environments.",
+      "docs": "https://www.openwall.com/john/doc/"
+    }
+  ]
+}

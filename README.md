@@ -1,138 +1,88 @@
-# Android NDK Integration Starter
+# Android NDK + Multi-Agent AI System (NetHunter-Aware)
 
-Clean, modern starter for integrating C/C++ native code into Android apps using the NDK, CMake, and JNI.
+**Educational / Authorized-Use Only**
 
-## What this contains
+This repository has evolved from a basic NDK starter into a foundation for a multi-agent AI system that can run on Android (with optional NetHunter / rooted environments) and maintain structured knowledge about Kali Linux tooling.
 
-- Minimal working CMake + JNI example
-- Modern Gradle (Kotlin DSL) configuration
-- Notes on ABIs, STL, debugging, and common pitfalls
-- Ready to drop into an Android Studio project
+> **Important**: This project is designed for learning, authorized penetration testing on systems you own or have explicit permission to test, and research. It does not include exploit payloads, attack automation against third parties, or any functionality intended for unauthorized access.
 
-## Quick Start
+## Vision
 
-1. Create a new Android project in Android Studio (Empty Activity is fine).
-2. Copy the `cpp/` folder into `app/src/main/`.
-3. Update your `app/build.gradle.kts` with the configuration shown below.
-4. Call the native function from Kotlin/Java.
+- Native performance layer via Android NDK (C/C++)
+- Multi-agent orchestration (planner, researcher, executor, critic)
+- Local LLM / on-device inference friendly architecture
+- Structured knowledge base about Kali Linux tools and methodologies (high-level, educational)
+- Clean integration points for NetHunter modules and chroot environments when running on authorized rooted devices
 
-## Project Structure
+## Architecture Overview
 
 ```
-app/
-├── src/main/
-│   ├── cpp/
-│   │   ├── CMakeLists.txt
-│   │   └── native-lib.cpp
-│   └── java/.../MainActivity.kt
-└── build.gradle.kts
+┌─────────────────────────────────────────────────────┐
+│                  Android App Layer                  │
+│  (Kotlin / Jetpack Compose UI + Agent Controller)   │
+└─────────────────────────┬───────────────────────────┘
+                          │
+┌─────────────────────────▼───────────────────────────┐
+│              Agent Orchestration Core               │
+│  Planner Agent │ Researcher │ Executor │ Critic     │
+└─────────────────────────┬───────────────────────────┘
+                          │
+          ┌───────────────┼───────────────┐
+          │               │               │
+┌─────────▼─────┐ ┌───────▼──────┐ ┌──────▼──────────┐
+│  Knowledge    │ │  Tool Router │ │  Native NDK     │
+│  Base (Kali)  │ │  (Actions)   │ │  Performance    │
+└───────────────┘ └──────────────┘ └─────────────────┘
 ```
 
-## CMakeLists.txt
+### Agent Roles (Conceptual)
 
-```cmake
-cmake_minimum_required(VERSION 3.22.1)
-project("ndkstarter")
+- **Planner**: Breaks high-level goals into steps
+- **Researcher**: Queries the Kali knowledge base and local documentation
+- **Executor**: Calls approved tools / NetHunter interfaces (only on authorized targets)
+- **Critic**: Reviews plans and outputs for safety, completeness, and correctness
 
-add_library(ndkstarter SHARED
-    native-lib.cpp
-)
+Agents communicate via structured messages (JSON or protobuf). The system is designed so that tool-calling is gated and logged.
 
-find_library(log-lib log)
-target_link_libraries(ndkstarter ${log-lib})
+## Repository Structure
+
+```
+├── README.md
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── KALI_KNOWLEDGE.md
+│   ├── AGENT_DESIGN.md
+│   └── GRADLE_SETUP.md
+├── cpp/                    # NDK native layer
+│   ├── CMakeLists.txt
+│   └── native-lib.cpp
+├── agents/                 # Agent interface definitions & examples
+│   ├── Agent.kt
+│   ├── PlannerAgent.kt
+│   └── ToolRouter.kt
+└── knowledge/
+    └── kali_tools.json     # High-level educational descriptions
 ```
 
-## native-lib.cpp
+## Current Status
 
-```cpp
-#include <jni.h>
-#include <string>
+- Solid NDK foundation (CMake + JNI)
+- Agent architecture sketched
+- Educational Kali tool knowledge base started
+- Clear separation between knowledge and execution
 
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_example_ndkstarter_MainActivity_stringFromJNI(
-        JNIEnv* env,
-        jobject /* this */) {
-    std::string hello = "Hello from the NDK (C++)";
-    return env->NewStringUTF(hello.c_str());
-}
-```
+## Next Recommended Expansions
 
-> **Important**: Replace `com_example_ndkstarter` with your actual package name (dots become underscores).
+1. Local LLM integration (llama.cpp via NDK or Termux/Ollama bridge)
+2. Persistent memory / vector store for agent context
+3. NetHunter module communication interface (for authorized devices only)
+4. Safety / authorization gates on every tool call
+5. Full Jetpack Compose UI for agent interaction
 
-## app/build.gradle.kts (relevant parts)
+## Legal & Ethical Note
 
-```kotlin
-android {
-    namespace = "com.example.ndkstarter"
-    // ...
-
-    defaultConfig {
-        // ...
-        ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
-        }
-        externalNativeBuild {
-            cmake {
-                cppFlags += "-std=c++17"
-            }
-        }
-    }
-
-    externalNativeBuild {
-        cmake {
-            path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
-        }
-    }
-
-    ndkVersion = "26.1.10909125" // pin a stable NDK version
-}
-```
-
-## Kotlin side
-
-```kotlin
-class MainActivity : AppCompatActivity() {
-    external fun stringFromJNI(): String
-
-    companion object {
-        init {
-            System.loadLibrary("ndkstarter")
-        }
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        // ...
-        val message = stringFromJNI()
-        // use message
-    }
-}
-```
-
-## Key Notes
-
-- Prefer **CMake** over the older ndk-build.
-- Always pin `ndkVersion`.
-- Ship only the ABIs you need (arm64-v8a is required on modern devices).
-- Use `c++_shared` STL when linking multiple native libraries.
-- Release builds strip symbols — keep unstripped copies for crash analysis.
-- Newer devices expect 16 KB page size alignment (current NDKs handle this).
-
-## Common Pitfalls
-
-- JNI function name must exactly match `Java_<package>_<Class>_<method>` (package dots → underscores).
-- Forgot `System.loadLibrary` → UnsatisfiedLinkError.
-- Wrong ABI filters → library not found on device.
-- Mixing CMake and ndk-build in the same module causes pain.
-
-## Next Steps / Extensions
-
-- Add more source files to CMakeLists.txt
-- Link third-party libraries (OpenCV, FFmpeg, etc.)
-- Create a standalone native executable instead of a shared library
-- Package as a Magisk / NetHunter module (separate concern from the NDK itself)
+This project must only be used on systems you own or have written authorization to test. Unauthorized access to computer systems is illegal. The maintainers and contributors assume no liability for misuse.
 
 ---
 
-Educational starter only. Use responsibly on devices and systems you own and control.
+Built for learning and controlled environments.
